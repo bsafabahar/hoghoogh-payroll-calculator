@@ -175,18 +175,20 @@ function calculate(netAmount, scenario, currency) {
         emplIns = gross * CONFIG.insurance.normal.employer;
         finalNet = gross - tax - empIns;
     } else {
-        gross    = targetNetToman;
+        // در حالت custom: کارفرما 30% بیمه کل دارد - gross باید طوری باشد که gross*(1-0.30) = net
+        gross    = targetNetToman / (1 - CONFIG.insurance.custom.employer);
+        gross    = Math.round(gross);
         tax      = calculateTax(gross);
         empIns   = 0;
         emplIns  = gross * CONFIG.insurance.custom.employer;
-        finalNet = gross;
+        finalNet = targetNetToman;
     }
 
     const severance = gross / 12;
     const bonus = Math.min((gross * 2) / 12, CONFIG.bonus.monthly_ceiling);
     const totalCost = scenario === 'normal'
         ? gross + emplIns + severance + bonus
-        : gross + tax + emplIns + severance + bonus;
+        : finalNet + emplIns + tax + severance + bonus;
 
     const m = currency === 'rial' ? 10 : 1;
     return {

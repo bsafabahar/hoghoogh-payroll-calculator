@@ -120,7 +120,7 @@ def calculate_payroll(request: CalculationRequest):
     if request.scenario == 'normal':
         total_employer_cost_toman = gross_toman + employer_insurance_toman + severance_toman + bonus_toman
     else:
-        total_employer_cost_toman = gross_toman + tax_toman + employer_insurance_toman + severance_toman + bonus_toman
+        total_employer_cost_toman = final_net_toman + employer_insurance_toman + tax_toman + severance_toman + bonus_toman
 
     # Convert back to requested currency
     multiplier = 10 if request.currency == 'rial' else 1

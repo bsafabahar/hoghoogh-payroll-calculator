@@ -188,7 +188,7 @@ function calculate(netAmount, scenario, currency) {
     const bonus = Math.min((gross * 2) / 12, CONFIG.bonus.monthly_ceiling);
     const totalCost = scenario === 'normal'
         ? gross + emplIns + severance + bonus
-        : gross + tax + emplIns + severance + bonus;
+        : finalNet + emplIns + tax + severance + bonus;
 
     const m = currency === 'rial' ? 10 : 1;
     return {
