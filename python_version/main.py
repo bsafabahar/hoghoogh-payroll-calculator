@@ -106,12 +106,13 @@ def calculate_payroll(request: CalculationRequest):
         employer_insurance_toman = gross_toman * PAYROLL_CONFIG["insurance"]["normal"]["employer"]
         final_net_toman = gross_toman - tax_toman - employee_insurance_toman
     elif request.scenario == 'custom':
-        # In custom scenario, Net = Gross. Employer pays tax and 30% insurance on top.
-        gross_toman = target_net_toman
+        # در حالت custom: gross*(1 - 0.30) = net => gross = net / 0.70
+        employer_rate = PAYROLL_CONFIG["insurance"]["custom"]["employer"]
+        gross_toman = round(target_net_toman / (1 - employer_rate))
         tax_toman = calculate_tax(gross_toman)
         employee_insurance_toman = 0
-        employer_insurance_toman = gross_toman * PAYROLL_CONFIG["insurance"]["custom"]["employer"]
-        final_net_toman = gross_toman
+        employer_insurance_toman = gross_toman * employer_rate
+        final_net_toman = target_net_toman
 
     severance_toman = gross_toman / 12
     bonus_toman = min((gross_toman * 2) / 12, PAYROLL_CONFIG["bonus"]["monthly_ceiling"])
